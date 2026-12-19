@@ -22,7 +22,8 @@ beforeEach(async () => {
   dir = mkdtempSync(join(tmpdir(), "play-"));
   cpSync(GAMES, join(dir, "games"), { recursive: true });
   // the database two folders down, as in a fresh clone where work/ does not exist yet
-  paths = { games: join(dir, "games"), rounds: join(dir, "rounds"), db: join(dir, "work", "onto"), decisions: join(dir, "decisions.jsonl") };
+  paths = { games: join(dir, "games"), rounds: join(dir, "rounds"), db: join(dir, "work", "onto"), decisions: join(dir, "decisions.jsonl"),
+    canon: join(dir, "canon.json"), releases: join(dir, "releases") };
   opened = await openStore(paths);
   db = opened.db;
 });

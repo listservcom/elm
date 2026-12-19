@@ -10,3 +10,4 @@ export { evidence, rethinks, rounds, history, type Evidence, type RoundInfo, typ
 export { moveKind, renameKind } from "./decide";
 export { mergeMap, resolve as resolveKind, type Merge } from "./merges";
 export { scores, type Scores, type PlayerScore, type JudgeScore, type Ratio } from "./scores";
+export { canon, release, isVersion, compareVersions, type Canon, type Release, type ReleaseKind, type ReleaseAttribute } from "./release";

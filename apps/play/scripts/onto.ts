@@ -5,8 +5,11 @@
 //   digest [buckets]      what players are shown (canon,ready by default)
 //   proposals [buckets]   proposals with support, rivals and bucket
 //   accept <kind>         accept a kind as a node, with its path up to canon
+//   export                write data/onto/canon.json from the database (it is also kept current as you decide)
+//   release <version> [note]
+//                         freeze canon as data/onto/releases/onto-<version>.json
 import { BUCKETS, acceptNode, digest, proposals, tree, type Bucket } from "@elm/onto-curate";
-import { decisionLog, openStore, reset } from "../src/server/store";
+import { PATHS, decisionLog, openStore, releases, reset, writeCanon, writeRelease } from "../src/server/store";
 
 const [command = "tree", arg] = process.argv.slice(2);
 const buckets = (s?: string): Bucket[] | undefined =>
@@ -42,8 +45,17 @@ if (command === "reset") {
   } else if (command === "accept" && arg) {
     const made = await acceptNode(db, arg, { by: "person:me" }, decisionLog());
     for (const d of made) console.log(`accepted ${d.proposal}`);
+    await writeCanon(db);
+  } else if (command === "export") {
+    await writeCanon(db);
+    console.log(`wrote ${PATHS.canon}`);
+  } else if (command === "release" && arg) {
+    const note = process.argv.slice(4).join(" ") || undefined;
+    console.log(`wrote ${await writeRelease(db, arg, note)}`);
+    const before = releases().filter((v) => v !== arg);
+    if (before.length) console.log(`releases before it: ${before.join(", ")}`);
   } else {
-    console.log("commands: reset | tree [buckets] | digest [buckets] | proposals [buckets] | accept <kind>");
+    console.log("commands: reset | tree [buckets] | digest [buckets] | proposals [buckets] | accept <kind> | export | release <version> [note]");
   }
   await close();
 }

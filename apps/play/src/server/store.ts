@@ -9,7 +9,7 @@
 //   work/rounds/<round>/calls/                         every call in full: what was sent, what came back
 //   work/onto/                                         the PGlite database
 //   data/onto/decisions.jsonl                          a person's decisions, in git (at the repo root)
-import { SchemaChanged, ingestJudge, ingestPlayer, open, replay, type Db, type Turn } from "@elm/onto-curate";
+import { SchemaChanged, canon, ingestJudge, ingestPlayer, open, release, replay, type Db, type DecisionLog, type Turn } from "@elm/onto-curate";
 import { jsonlLog, readDecisions } from "@elm/onto-curate/files";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -19,6 +19,9 @@ export interface Paths {
   rounds: string;
   db: string;
   decisions: string;
+  /** canon as it stands, kept current after every decision so a change shows as a diff in git */
+  canon: string;
+  releases: string;
 }
 
 const APP = resolve(import.meta.dirname, "../..");
@@ -27,9 +30,47 @@ export const PATHS: Paths = {
   rounds: join(APP, "work/rounds"),
   db: join(APP, "work/onto"),
   decisions: resolve(APP, "../../data/onto/decisions.jsonl"),
+  canon: resolve(APP, "../../data/onto/canon.json"),
+  releases: resolve(APP, "../../data/onto/releases"),
 };
 
-export const decisionLog = (paths: Paths = PATHS) => jsonlLog(paths.decisions);
+/** Write canon.json from the database as it stands. */
+export async function writeCanon(db: Db, paths: Paths = PATHS): Promise<void> {
+  mkdirSync(dirname(paths.canon), { recursive: true });
+  writeFileSync(paths.canon, JSON.stringify(await canon(db), null, 2) + "\n");
+}
+
+/**
+ * The decisions log, which also brings canon.json up to date a moment after each decision (once for a
+ * batch, not once per line of it).
+ */
+export function decisionLog(paths: Paths = PATHS, db?: () => Db): DecisionLog {
+  const log = jsonlLog(paths.decisions);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return {
+    append(record) {
+      log.append(record);
+      if (!db) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => void writeCanon(db(), paths), 300);
+    },
+  };
+}
+
+export const releases = (paths: Paths = PATHS): string[] =>
+  existsSync(paths.releases)
+    ? readdirSync(paths.releases).map((f) => f.match(/^onto-(\d+\.\d+\.\d+)\.json$/)?.[1]).filter((v): v is string => !!v)
+    : [];
+
+/** Freeze canon as a release file, data/onto/releases/onto-<version>.json. */
+export async function writeRelease(db: Db, version: string, note?: string, paths: Paths = PATHS): Promise<string> {
+  const r = await release(db, version, { note, after: releases(paths) });
+  mkdirSync(paths.releases, { recursive: true });
+  const file = join(paths.releases, `onto-${version}.json`);
+  writeFileSync(file, JSON.stringify(r, null, 2) + "\n");
+  await writeCanon(db, paths);
+  return file;
+}
 
 interface PlayerFile { turn: Turn; answer: unknown }
 interface JudgeFile { turn: Turn; judges: string; answer: unknown }

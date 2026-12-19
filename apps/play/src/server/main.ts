@@ -22,7 +22,7 @@ const PORT = Number(process.env.PLAY_PORT ?? 8787);
 const opened = await openStore();
 
 const app = new Hono();
-app.route("/api/onto", ontoRoutes({ db: () => opened.db, log: decisionLog() }));
+app.route("/api/onto", ontoRoutes({ db: () => opened.db, log: decisionLog(PATHS, () => opened.db) }));
 
 interface TurnFile {
   turn: { run: string; actor: string; sample: string };

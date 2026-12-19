@@ -7,6 +7,7 @@ import { mergeMap, resolve } from "./merges";
 import { evidence, history, rethinks, rounds } from "./evidence";
 import type { Change } from "./proposals";
 import { BUCKETS, proposals, type Bucket } from "./support";
+import { canon } from "./release";
 import { scores } from "./scores";
 import { digest, things, tree } from "./tree";
 
@@ -68,6 +69,8 @@ export function ontoRoutes(o: RouteOptions) {
       history: await history(db, id),
     });
   });
+
+  app.get("/canon", async (c) => c.json(await canon(await o.db())));
 
   app.get("/scores", async (c) => c.json(await scores(await o.db(), { round: c.req.query("round") })));
 
