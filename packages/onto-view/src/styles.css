@@ -67,3 +67,28 @@
 .onto-input { flex: 1; min-width: 0; height: var(--sub-ctl); border: 1px solid var(--line); border-radius: 7px; background: var(--card);
   color: var(--ink); font: inherit; font-size: 13px; padding: 0 8px; outline: none; }
 .onto-input:focus { border-color: var(--accent); }
+
+/* the graph: a kind's subtree, left to right */
+.onto-graph { display: flex; flex-direction: column; min-height: 100%; }
+.onto-crumbs { display: flex; gap: 6px; align-items: center; font-size: 13px; min-width: 0; overflow-x: auto; white-space: nowrap; }
+.onto-crumbs > * + *::before { content: "›"; color: var(--soft); margin-right: 6px; }
+.onto-graph-canvas { flex: 1; overflow: auto; }
+.onto-edge { fill: none; stroke: var(--edge); }
+.onto-edge[data-canon] { stroke: var(--accent); }
+.onto-edge[data-rival] { stroke: var(--soft); stroke-dasharray: 4 4; opacity: .7; }
+.onto-gnode { cursor: pointer; }
+.onto-gdot { fill: var(--card); stroke: var(--edge); stroke-width: 1.5; }
+.onto-gnode[data-bucket="canon"] .onto-gdot { fill: var(--accent); stroke: var(--accent); }
+.onto-gnode[data-bucket="ready"] .onto-gdot { stroke: var(--accent); }
+.onto-glabel { font-size: 13px; fill: var(--ink); }
+.onto-gnode[data-bucket="weak"] .onto-glabel { fill: var(--soft); }
+.onto-gnode:hover .onto-glabel { fill: var(--accent); }
+.onto-gcount { font-size: 11px; fill: var(--soft); }
+.onto-gdisputed { fill: var(--red); }
+
+/* a thing: its words in the sample */
+.onto-click { cursor: pointer; }
+.onto-excerpt { margin: 0; font: 12px/1.55 var(--font-mono); white-space: pre-wrap; color: var(--soft); background: var(--card);
+  border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; }
+.onto-excerpt mark { background: color-mix(in srgb, var(--yellow) 45%, transparent); color: var(--ink); border-radius: 2px; padding: 0 1px; }
+.onto-attr { font-size: 12.5px; }

@@ -46,7 +46,7 @@ export function ontoRoutes(o: RouteOptions) {
 
   app.get("/things", async (c) => {
     const q = c.req.query();
-    return c.json(await things(await o.db(), { kind: q.kind, inherited: q.inherited === "1", buckets: bucketsOf(q.buckets) }));
+    return c.json(await things(await o.db(), { kind: q.kind, thing: q.thing, inherited: q.inherited === "1", buckets: bucketsOf(q.buckets) }));
   });
 
   app.get("/digest", async (c) => {

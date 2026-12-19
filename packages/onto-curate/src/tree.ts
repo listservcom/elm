@@ -77,7 +77,7 @@ async function load(db: Db) {
   };
 }
 
-export async function things(db: Db, p: Perspective & { kind?: string; inherited?: boolean } = {}): Promise<ThingRow[]> {
+export async function things(db: Db, p: Perspective & { kind?: string; inherited?: boolean; thing?: string } = {}): Promise<ThingRow[]> {
   const data = await load(db);
   const show = new Set(p.buckets ?? ALL);
   const attrsOf = await attributes(db);
@@ -90,7 +90,8 @@ export async function things(db: Db, p: Perspective & { kind?: string; inherited
         bucket: data.found.get(th.id)?.bucket ?? "weak", attrs: { ...(to?.attrs ?? {}), ...(attrsOf.get(th.id) ?? {}) },
       };
     })
-    .filter((r) => show.has(r.bucket));
+    .filter((r) => show.has(r.bucket))
+    .filter((r) => !p.thing || r.id === p.thing);
   if (p.kind) {
     const within = p.inherited ? await subtree(db, p.kind, p) : new Set([p.kind]);
     rows = rows.filter((r) => r.kind && within.has(r.kind));

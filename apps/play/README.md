@@ -46,8 +46,11 @@ http://localhost:5173.
   proposal picked, its rivals (pick one) and the evidence behind it. **turns** lists each turn: who,
   which sample, how many things, what went wrong, time and tokens.
 - **onto**: the kind tree on the left, through the perspectives you pick (canon, ready, emerging,
-  weak, rejected), with things counted here and in all. A kind's **things**, **evidence** and
-  **history**, and on the right its card: parents, aliases, attribute splits, and **accept node**.
+  weak, rejected), with things counted here and in all. A kind's **graph** (its subtree left to right:
+  accepted links solid, weight for support, other proposed parents dashed), **things** (click one for
+  its card: its words marked in the sample, keep or noise, its rival kinds), **evidence** and
+  **history**, and on the right its card: parents, aliases, attribute splits, rename, move and
+  **accept node**.
 
 - **new round**: the + at the top of the rounds rail. Pick players, samples, tries and the judge; the
   estimate of turns, tokens and time comes from what turns cost before. A round needs the keys its

@@ -31,7 +31,7 @@ export interface OntoApi {
   proposals(q?: ProposalQuery): Promise<ProposalView[]>;
   evidence(proposal: string): Promise<Evidence[]>;
   tree(buckets?: Bucket[]): Promise<KindNode[]>;
-  things(q: { kind?: string; inherited?: boolean; buckets?: Bucket[] }): Promise<ThingRow[]>;
+  things(q: { kind?: string; thing?: string; inherited?: boolean; buckets?: Bucket[] }): Promise<ThingRow[]>;
   kind(id: string): Promise<KindDetail>;
   history(subject?: string): Promise<DecisionRow[]>;
   scores(round?: string): Promise<Scores>;

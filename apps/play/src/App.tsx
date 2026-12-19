@@ -3,7 +3,9 @@
 //   onto: pick a kind (left), look at its things, evidence or history (workspace), its card or a proposal (right)
 // The onto parts come from @elm/onto-view, so another host can mount the same ones.
 import { Button, Header, IconButton, LookControls, Rail, Shell, Tabs, TopBar, Workspace, useRemembered, type Choice } from "@elm/ui";
-import { History, KindCard, KindTree, OntoProvider, ProposalInspector, ProposalQueue, ThingsTable, httpOnto, useOnto } from "@elm/onto-view";
+import {
+  History, KindCard, KindGraph, KindTree, OntoProvider, ProposalInspector, ProposalQueue, ThingCard, ThingsTable, httpOnto, useOnto,
+} from "@elm/onto-view";
 import { Plus } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { NewRound } from "./newround";
@@ -99,8 +101,9 @@ function PlayView({ top }: { top: ReactNode }) {
   );
 }
 
-type KindMode = "things" | "evidence" | "history";
+type KindMode = "graph" | "things" | "evidence" | "history";
 const KIND_MODES: Choice<KindMode>[] = [
+  { id: "graph", label: "graph" },
   { id: "things", label: "things" },
   { id: "evidence", label: "evidence" },
   { id: "history", label: "history" },
@@ -110,7 +113,15 @@ function OntoView({ top }: { top: ReactNode }) {
   const [kind, setKind] = useRemembered<string>("onto:kind", "thing");
   const [mode, setMode] = useRemembered<KindMode>("onto:mode", "things");
   const [proposal, setProposal] = useState<string | null>(null);
-  useEffect(() => setProposal(null), [kind, mode]);
+  const [thing, setThing] = useState<string | null>(null);
+  useEffect(() => {
+    setProposal(null);
+    setThing(null);
+  }, [kind, mode]);
+  const pickThing = (id: string) => {
+    setProposal(null);
+    setThing(id);
+  };
   return (
     <Shell
       top={top}
@@ -120,16 +131,27 @@ function OntoView({ top }: { top: ReactNode }) {
         </Rail>
       }
       right={
-        <Rail side="right" name="onto:right" title={proposal ? "proposal" : "kind"}>
-          {proposal ? <ProposalInspector id={proposal} onSelect={setProposal} /> : <KindCard kind={kind} onSelectProposal={setProposal} onSelectKind={setKind} />}
+        <Rail side="right" name="onto:right" title={proposal ? "proposal" : thing ? "thing" : "kind"}>
+          {proposal ? (
+            <ProposalInspector id={proposal} onSelect={setProposal} />
+          ) : thing ? (
+            <ThingCard thing={thing} source={sampleText} onSelectKind={setKind} onSelectProposal={setProposal} />
+          ) : (
+            <KindCard kind={kind} onSelectProposal={setProposal} onSelectKind={setKind} />
+          )}
         </Rail>
       }
     >
       <Workspace header={<Header title={kind} modes={<Tabs label="modes" items={KIND_MODES} value={mode} onChange={setMode} />} />}>
-        {mode === "things" && <ThingsTable kind={kind} onSelectKind={setKind} />}
+        {mode === "graph" && <KindGraph kind={kind} onSelect={setKind} />}
+        {mode === "things" && <ThingsTable kind={kind} onSelectKind={setKind} selected={thing} onSelectThing={pickThing} />}
         {mode === "evidence" && <ProposalQueue key={kind} about={kind} selected={proposal} onSelect={setProposal} name="kind-queue" />}
         {mode === "history" && <History subject={kind === "thing" ? undefined : kind} />}
       </Workspace>
     </Shell>
   );
 }
+
+// a sample's text, from the lab's files: what the thing card shows the thing in
+const sampleText = (sample: string) =>
+  fetch(`/api/play/samples/${encodeURIComponent(sample)}`).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.statusText))));

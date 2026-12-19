@@ -8,3 +8,5 @@ export { KindCard } from "./KindCard";
 export { ThingsTable } from "./ThingsTable";
 export { History } from "./History";
 export { BucketMark, SupportLine } from "./marks";
+export { KindGraph } from "./KindGraph";
+export { ThingCard, Excerpt } from "./ThingCard";
