@@ -6,6 +6,7 @@ import { Header, LookControls, Rail, Shell, Tabs, TopBar, Workspace, useRemember
 import { History, KindCard, KindTree, OntoProvider, ProposalInspector, ProposalQueue, ThingsTable, httpOnto } from "@elm/onto-view";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { RoundList, Turns } from "./play";
+import { Scores } from "./scores";
 
 type View = "play" | "onto";
 const VIEWS: Choice<View>[] = [
@@ -27,9 +28,10 @@ function Top({ view, setView }: { view: View; setView: (v: View) => void }) {
   return <TopBar title="elm" views={<Tabs label="views" items={VIEWS} value={view} onChange={setView} />} controls={<LookControls />} />;
 }
 
-type RoundMode = "turns" | "review";
+type RoundMode = "turns" | "review" | "scores";
 const ROUND_MODES: Choice<RoundMode>[] = [
   { id: "review", label: "review" },
+  { id: "scores", label: "scores" },
   { id: "turns", label: "turns" },
 ];
 
@@ -55,6 +57,7 @@ function PlayView({ top }: { top: ReactNode }) {
       <Workspace header={<Header title={round || "round"} modes={<Tabs label="modes" items={ROUND_MODES} value={mode} onChange={setMode} />} />}>
         {round && mode === "review" && <ProposalQueue key={round} round={round} selected={proposal} onSelect={setProposal} name="round-queue" />}
         {round && mode === "turns" && <Turns round={round} />}
+        {round && mode === "scores" && <Scores round={round} />}
       </Workspace>
     </Shell>
   );

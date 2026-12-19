@@ -1,7 +1,7 @@
 // What the views need from a host: an OntoApi. httpOnto talks to onto-curate's routes over HTTP;
 // a test or another host can pass anything with the same shape.
 import type {
-  Action, Bucket, Change, DecisionRecord, DecisionRow, Evidence, KindNode, ProposalView, RoundInfo, ThingRow,
+  Action, Bucket, Change, DecisionRecord, DecisionRow, Evidence, KindNode, ProposalView, RoundInfo, Scores, ThingRow,
 } from "@elm/onto-curate";
 
 export interface ProposalQuery {
@@ -34,6 +34,7 @@ export interface OntoApi {
   things(q: { kind?: string; inherited?: boolean; buckets?: Bucket[] }): Promise<ThingRow[]>;
   kind(id: string): Promise<KindDetail>;
   history(subject?: string): Promise<DecisionRow[]>;
+  scores(round?: string): Promise<Scores>;
   decide(proposal: string, action: Action, note?: string): Promise<DecisionRecord>;
   decideMany(ids: string[], action: Action, note?: string): Promise<Batch>;
   acceptNode(kind: string): Promise<Batch>;
@@ -70,6 +71,7 @@ export function httpOnto(base: string): OntoApi {
     things: (q) => get(`/things${query(q)}`),
     kind: (id) => get(`/kind${query({ id })}`),
     history: (subject) => get(`/history${query({ subject })}`),
+    scores: (round) => get(`/scores${query({ round })}`),
     decide: (proposal, action, note) => post("/decide", { proposal, action, note }),
     decideMany: (ids, action, note) => post("/decide-many", { ids, action, note }),
     acceptNode: (kind) => post("/accept-node", { kind }),

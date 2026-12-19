@@ -61,8 +61,11 @@ export function RoundList({ selected, onSelect }: { selected: string; onSelect: 
   );
 }
 
+/** A round's turns, as the lab's files have them. */
+export const useTurns = (round: string) => useJson<TurnSummary[]>(`/api/play/rounds/${encodeURIComponent(round)}`, round);
+
 export function Turns({ round }: { round: string }) {
-  const turns = useJson<TurnSummary[]>(`/api/play/rounds/${encodeURIComponent(round)}`, round);
+  const turns = useTurns(round);
   return (
     <table className="elm-table">
       <thead>

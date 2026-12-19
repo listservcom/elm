@@ -2,3 +2,6 @@
 .play-round-id { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .play-round-what, .play-soft { color: var(--soft); font-size: 12px; }
 .play-bad { color: var(--red); font-size: 12px; }
+.play-score { font-weight: 500; }
+.play-of { color: var(--soft); font-size: 11px; }
+.play-judges { margin-top: 24px; }

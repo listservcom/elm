@@ -9,3 +9,4 @@ export type { Change } from "./proposals";
 export { evidence, rethinks, rounds, history, type Evidence, type RoundInfo, type DecisionRow } from "./evidence";
 export { moveKind, renameKind } from "./decide";
 export { mergeMap, resolve as resolveKind, type Merge } from "./merges";
+export { scores, type Scores, type PlayerScore, type JudgeScore, type Ratio } from "./scores";
