@@ -1,0 +1,6 @@
+{
+  "note": "the base guide with nothing added; the baseline",
+  "model": "gpt-6-luna",
+  "reasoning": "low",
+  "guide": "base-0.0"
+}

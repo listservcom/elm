@@ -10,3 +10,6 @@ changed and why. Pieces not listed here were not ported.
 | elm-play `src/play/studio/page.html` (top bar, rails, headers, theme and palette picker) | `packages/ui/src/*.tsx` | rebuilt in React + TypeScript | one shell for play, onto, workbench and the app |
 | elm-play `src/play/studio/ui/icons.js` | lucide-react | dropped the hand-copied paths; the same lucide icons, as components | the elm app already uses lucide-react |
 | elm-play `docs/studio.md` | `packages/ui/GUIDE.md` | kept the rules, rewritten for components | the rules are elm's, not the studio's |
+| elm-play `src/play/ask/` (openai.py, anthropic.py, `__init__.py`) | `apps/play/src/server/ask.ts` | rewritten in TypeScript with the official SDKs; same calls, timeouts and retries; text only for now, no pages | the ontology game asks models the same way the extraction game does |
+| elm-play `examples/bike.txt` | `apps/play/games/samples/bike.txt` | copied | an invented sample, safe to share |
+| elm-play `src/play/game/` (players, judges, rounds as files, played versions never change) | `apps/play/src/server/game.ts`, `round.ts` | rebuilt for the ontology game: no answer keys; turns become assertions | the same way of playing, for a game with no right answers |

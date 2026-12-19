@@ -1,0 +1,6 @@
+{
+  "note": "a plain judge: found, named, placed and split for each thing, then what was missed",
+  "model": "gpt-6-luna",
+  "reasoning": "low",
+  "prompt": "plain-0.0.md"
+}

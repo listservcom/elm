@@ -8,12 +8,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
-    "onto": "tsx scripts/onto.ts"
+    "onto": "tsx scripts/onto.ts",
+    "play": "tsx scripts/play.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@elm/onto-curate": "workspace:*",
     "@elm/ui": "workspace:*",
     "lucide-react": "^1.94.0",
+    "openai": "^7.79.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

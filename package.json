@@ -14,7 +14,8 @@
     "boundaries": "depcruise packages apps --config .dependency-cruiser.cjs",
     "check": "pnpm typecheck && pnpm test",
     "db:reset": "pnpm --filter @elm/play onto reset",
-    "onto": "pnpm --filter @elm/play onto"
+    "onto": "pnpm --filter @elm/play onto",
+    "play": "pnpm --filter @elm/play play"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

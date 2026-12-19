@@ -1,0 +1,8 @@
+{
+  "goal": "Find the meaningful things in household texts and name and place each under the kind people would use in daily life, so a shared ontology can grow from what players agree on.",
+  "samples": ["pantry.txt", "receipt.txt", "moving-box.txt", "shopping-list.txt", "hall-closet.txt", "bike.txt"],
+  "players": ["plain-0.0", "plain-claude-0.0"],
+  "judge": "plain-0.0",
+  "repeats": 2,
+  "digest": ["canon", "ready"]
+}
