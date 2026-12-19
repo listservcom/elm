@@ -14,6 +14,8 @@ export interface ProposalQuery {
 
 export interface KindDetail {
   node: KindNode | null;
+  /** set when this kind has been folded into another, by an accepted alias or split */
+  mergedInto: { kind: string; proposal: string } | null;
   proposals: ProposalView[];
   rethinks: Evidence[];
   history: DecisionRow[];
@@ -35,6 +37,8 @@ export interface OntoApi {
   decide(proposal: string, action: Action, note?: string): Promise<DecisionRecord>;
   decideMany(ids: string[], action: Action, note?: string): Promise<Batch>;
   acceptNode(kind: string): Promise<Batch>;
+  moveKind(kind: string, parent: string): Promise<Batch>;
+  renameKind(kind: string, to: string): Promise<Batch>;
   undo(batch: string): Promise<DecisionRecord[]>;
 }
 
@@ -69,6 +73,8 @@ export function httpOnto(base: string): OntoApi {
     decide: (proposal, action, note) => post("/decide", { proposal, action, note }),
     decideMany: (ids, action, note) => post("/decide-many", { ids, action, note }),
     acceptNode: (kind) => post("/accept-node", { kind }),
+    moveKind: (kind, parent) => post("/move", { kind, parent }),
+    renameKind: (kind, to) => post("/rename", { kind, to }),
     undo: (batch) => post("/undo", { batch }),
   };
 }

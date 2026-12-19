@@ -1,6 +1,7 @@
 // The ontology as the views see it: kinds in a tree with their things counted, the things themselves,
 // and the digest players are shown. Each reads through a perspective: the buckets to include.
 import type { Db } from "./db";
+import { mergeMap, resolve, type Merge } from "./merges";
 import { ROOT } from "./normalize";
 import { proposals, type Bucket, type ProposalView } from "./support";
 import * as t from "./schema";
@@ -55,10 +56,17 @@ function group<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
   return out;
 }
 
+// a kind's parent: the leader among its links, leaving out any that a merge has made the kind itself
+// (tofu's link to firm tofu, once firm tofu is folded into tofu)
+function leaderParent(views: ProposalView[] | undefined, merges: Map<string, Merge>, self: string): ProposalView | undefined {
+  return leader(views?.filter((v) => v.object && resolve(merges, v.object).kind !== self));
+}
+
 async function load(db: Db) {
   const views = await proposals(db);
   const byChange = group(views, (v) => v.change);
   return {
+    merges: mergeMap(views),
     kinds: await db.select().from(t.kind),
     things: await db.select().from(t.thing),
     kindNew: new Map((byChange.get("kind_new") ?? []).map((v) => [v.subject, v])),
@@ -76,9 +84,10 @@ export async function things(db: Db, p: Perspective & { kind?: string; inherited
   let rows = data.things
     .map((th): ThingRow => {
       const kindLink = leader(data.kindOf.get(th.id));
+      const to = kindLink?.object ? resolve(data.merges, kindLink.object) : null;
       return {
-        id: th.id, sample: th.sample, text: th.text, kind: kindLink?.object ?? null, kindBucket: kindLink?.bucket ?? null,
-        bucket: data.found.get(th.id)?.bucket ?? "weak", attrs: attrsOf.get(th.id) ?? {},
+        id: th.id, sample: th.sample, text: th.text, kind: to?.kind ?? null, kindBucket: kindLink?.bucket ?? null,
+        bucket: data.found.get(th.id)?.bucket ?? "weak", attrs: { ...(to?.attrs ?? {}), ...(attrsOf.get(th.id) ?? {}) },
       };
     })
     .filter((r) => show.has(r.bucket));
@@ -132,16 +141,23 @@ export async function tree(db: Db, p: Perspective = {}): Promise<KindNode[]> {
   const show = new Set(p.buckets ?? ALL);
   show.add("canon"); // the root is always canon; canon kinds anchor every other perspective's paths
   const nodes = new Map<string, KindNode>();
+  const folded = new Map<string, string[]>(); // kind -> the kinds folded into it
+  for (const [from] of data.merges) {
+    const into = resolve(data.merges, from).kind;
+    folded.set(into, [...(folded.get(into) ?? []), from]);
+  }
   for (const k of data.kinds) {
+    if (data.merges.has(k.id)) continue;
     const v = data.kindNew.get(k.id);
     const bucket: Bucket = k.id === ROOT ? "canon" : (v?.bucket ?? "weak");
     if (k.id !== ROOT && !(p.buckets ?? ALL).includes(bucket)) continue;
-    const link = leader(data.parents.get(k.id));
+    const link = leaderParent(data.parents.get(k.id), data.merges, k.id);
+    const aliasLabels = (data.aliases.get(k.id) ?? []).filter((a) => show.has(a.bucket)).map((a) => String(a.payload.label ?? a.subject));
     nodes.set(k.id, {
       id: k.id, label: k.label, gloss: k.gloss, level: k.level, bucket, confidence: v?.confidence ?? 1,
-      disputed: v?.disputed ?? false, parent: k.id === ROOT ? null : (link?.object ?? ROOT),
+      disputed: v?.disputed ?? false, parent: k.id === ROOT ? null : link ? resolve(data.merges, link.object!).kind : ROOT,
       parentBucket: link?.bucket ?? null, parents: data.parents.get(k.id)?.length ?? 0,
-      aliases: (data.aliases.get(k.id) ?? []).filter((a) => show.has(a.bucket)).map((a) => String(a.payload.label ?? a.subject)),
+      aliases: [...new Set([...aliasLabels, ...(folded.get(k.id) ?? [])])],
       children: [], direct: 0, total: 0,
     });
   }
@@ -151,7 +167,8 @@ export async function tree(db: Db, p: Perspective = {}): Promise<KindNode[]> {
     const seen = new Set<string>([n.id]);
     while (parent && !nodes.has(parent) && !seen.has(parent)) {
       seen.add(parent);
-      parent = leader(data.parents.get(parent))?.object ?? ROOT;
+      const up = leaderParent(data.parents.get(parent), data.merges, parent);
+      parent = up ? resolve(data.merges, up.object!).kind : ROOT;
     }
     n.parent = n.id === ROOT ? null : parent && nodes.has(parent) && !seen.has(parent) ? parent : ROOT;
     if (n.parent) nodes.get(n.parent)?.children.push(n.id);
@@ -160,7 +177,7 @@ export async function tree(db: Db, p: Perspective = {}): Promise<KindNode[]> {
     const found = data.found.get(th.id);
     if (found?.bucket === "rejected") continue;
     const kind = leader(data.kindOf.get(th.id))?.object;
-    const node = kind ? nodes.get(kind) : undefined;
+    const node = kind ? nodes.get(resolve(data.merges, kind).kind) : undefined;
     if (node) node.direct++;
   }
   const count = (id: string, seen = new Set<string>()): number => {

@@ -2,7 +2,8 @@
 // JSON in, JSON out, nothing else. The host decides where the database is and who "by" is.
 import { Hono } from "hono";
 import type { Db } from "./db";
-import { acceptNode, decide, decideMany, undoBatch, type Action, type DecisionLog } from "./decide";
+import { acceptNode, decide, decideMany, moveKind, renameKind, undoBatch, type Action, type DecisionLog } from "./decide";
+import { mergeMap, resolve } from "./merges";
 import { evidence, history, rethinks, rounds } from "./evidence";
 import type { Change } from "./proposals";
 import { BUCKETS, proposals, type Bucket } from "./support";
@@ -17,6 +18,7 @@ export interface RouteOptions {
 
 const listOf = (s: string | undefined) => (s ? s.split(",").map((x) => x.trim()).filter(Boolean) : undefined);
 const bucketsOf = (s: string | undefined) => listOf(s)?.filter((b): b is Bucket => (BUCKETS as string[]).includes(b));
+// propose comes only through move and rename, which build the proposal themselves
 const ACTIONS: Action[] = ["accept", "reject", "reopen"];
 
 export function ontoRoutes(o: RouteOptions) {
@@ -55,8 +57,11 @@ export function ontoRoutes(o: RouteOptions) {
     const id = c.req.query("id") ?? "";
     const db = await o.db();
     const node = (await tree(db, { buckets: [...BUCKETS] })).find((n) => n.id === id) ?? null;
+    const merges = mergeMap(await proposals(db, { change: ["kind_alias", "kind_to_attr"] }));
+    const merged = merges.get(id);
     return c.json({
       node,
+      mergedInto: merged ? { kind: resolve(merges, id).kind, proposal: merged.proposal } : null,
       proposals: await proposals(db, { about: id, change: ["kind_new", "kind_is_a", "kind_alias", "kind_to_attr"] }),
       rethinks: await rethinks(db, id),
       history: await history(db, id),
@@ -81,6 +86,18 @@ export function ontoRoutes(o: RouteOptions) {
   app.post("/accept-node", async (c) => {
     const body = await c.req.json<{ kind: string; note?: string }>();
     const made = await acceptNode(await o.db(), body.kind, { by, note: body.note }, o.log);
+    return c.json({ batch: made[0]?.batch ?? null, decisions: made });
+  });
+
+  app.post("/move", async (c) => {
+    const body = await c.req.json<{ kind: string; parent: string; note?: string }>();
+    const made = await moveKind(await o.db(), body.kind, body.parent, { by, note: body.note }, o.log);
+    return c.json({ batch: made[0]?.batch ?? null, decisions: made });
+  });
+
+  app.post("/rename", async (c) => {
+    const body = await c.req.json<{ kind: string; to: string; note?: string }>();
+    const made = await renameKind(await o.db(), body.kind, body.to, { by, note: body.note }, o.log);
     return c.json({ batch: made[0]?.batch ?? null, decisions: made });
   });
 

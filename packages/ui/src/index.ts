@@ -1,4 +1,4 @@
-export { Shell, TopBar, Rail, Workspace, Header, SubBar } from "./Shell";
+export { Shell, TopBar, Rail, Workspace, Header, SubBar, Filters } from "./Shell";
 export { Button } from "./Button";
 export { IconButton, type IconButtonProps } from "./IconButton";
 export { Tabs, Chips, type Choice } from "./Tabs";

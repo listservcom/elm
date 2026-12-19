@@ -1,0 +1,6 @@
+{
+  "note": "stricter than plain-0.0, which agreed with nearly everything in round 0: calls errands, services and parts beside their whole noise, marks a split only when the player's kind names the modifier, and agrees only when it would have answered the same",
+  "model": "gpt-6-luna",
+  "reasoning": "low",
+  "prompt": "plain-0.1.md"
+}

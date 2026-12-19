@@ -7,3 +7,5 @@ export { tree, things, digest, type KindNode, type ThingRow, type Perspective } 
 export { kindId, thingId, singular, ROOT } from "./normalize";
 export type { Change } from "./proposals";
 export { evidence, rethinks, rounds, history, type Evidence, type RoundInfo, type DecisionRow } from "./evidence";
+export { moveKind, renameKind } from "./decide";
+export { mergeMap, resolve as resolveKind, type Merge } from "./merges";

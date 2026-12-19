@@ -82,7 +82,7 @@ function OntoView({ top }: { top: ReactNode }) {
       }
       right={
         <Rail side="right" name="onto:right" title={proposal ? "proposal" : "kind"}>
-          {proposal ? <ProposalInspector id={proposal} onSelect={setProposal} /> : <KindCard kind={kind} onSelectProposal={setProposal} />}
+          {proposal ? <ProposalInspector id={proposal} onSelect={setProposal} /> : <KindCard kind={kind} onSelectProposal={setProposal} onSelectKind={setKind} />}
         </Rail>
       }
     >

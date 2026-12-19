@@ -28,7 +28,11 @@ All sizes come from `src/styles/tokens.css`. Never type a size in a component wh
 - **Controls.** `--hdr-ctl` (28px) is a button in a header or sub-bar, 4px clear above and below.
   `--icon-s`, `--icon-m`, `--icon-l` are buttons in cards, toolbars and round actions.
 - **Rails.** `--rail-w` (290px) open, `--rail-closed` (52px) closed. A closed rail shows only its
-  toggle (and its icons, if it has them). The toggle never moves when a rail opens or closes.
+  toggle (and its icons, if it has them). The toggle never moves when a rail opens or closes. An open
+  rail's inner edge is a sash: drag it (220 to 640px), double-click to put it back; the width is
+  remembered.
+- **Filters.** In the workspace a row of chips is a sub-bar and scrolls sideways. In a rail, chips go in
+  `Filters`, which wraps them onto as many lines as they need.
 - **Title slot.** `--hdr-title` (170px): a long title is cut short so the controls after it keep their
   place.
 

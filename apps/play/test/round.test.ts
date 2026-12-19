@@ -64,7 +64,7 @@ describe("a round", () => {
 
     const turns = readdirSync(join(paths.rounds, "r0", "turns")).sort();
     expect(turns).toHaveLength(8);
-    expect(turns[0]).toBe("r0-plain-0.0-receipt-1.judge.plain-0.0.json");
+    expect(turns[0]).toBe("r0-plain-0.0-receipt-1.judge.plain-0.1.json");
 
     const link = (await proposals(db)).find((p) => p.id === "kind_is_a:tofu>soy food")!;
     expect(link.support).toMatchObject({ for: 6, players: 1, judgeFor: 4 });

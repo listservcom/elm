@@ -2,7 +2,7 @@
 // the top bar says where you are, the left rail picks, the workspace shows what is picked, and the
 // right rail inspects it. See GUIDE.md.
 import { ChevronUp, Ellipsis, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { IconButton } from "./IconButton";
 import { useRemembered } from "./remember";
 import { TooltipLayer } from "./Tooltip";
@@ -85,9 +85,12 @@ export function Rail({
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useRemembered(`rail:${name}`, defaultOpen);
+  const [width, setWidth] = useRemembered<number | null>(`rail:${name}:w`, null);
   const Icon = side === "left" ? (open ? PanelLeftClose : PanelLeftOpen) : open ? PanelRightClose : PanelRightOpen;
+  const style = width ? ({ "--rail-w": `${width}px` } as CSSProperties) : undefined;
   return (
-    <aside className="elm-rail" data-side={side} data-open={open} aria-label={typeof title === "string" ? title : name}>
+    <aside className="elm-rail" data-side={side} data-open={open} style={style} aria-label={typeof title === "string" ? title : name}>
+      {open && <Sash side={side} width={width} onWidth={setWidth} />}
       <div className="elm-rail-inner">
         <div className="elm-header">
           <IconButton icon={Icon} label={open ? "close the rail" : "open the rail"} onClick={() => setOpen(!open)} />
@@ -99,6 +102,50 @@ export function Rail({
       </div>
     </aside>
   );
+}
+
+const RAIL_MIN = 220;
+const RAIL_MAX = 640;
+
+/**
+ * The handle on a rail's inner edge: drag to make the rail wider or narrower, double-click to put it
+ * back. The width is remembered with the rail.
+ */
+function Sash({ side, width, onWidth }: { side: "left" | "right"; width: number | null; onWidth: (w: number | null) => void }) {
+  const drag = useRef<{ x: number; w: number } | null>(null);
+  const start = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const rail = e.currentTarget.parentElement;
+    if (!rail) return;
+    drag.current = { x: e.clientX, w: width ?? rail.getBoundingClientRect().width };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    const dx = (e.clientX - drag.current.x) * (side === "left" ? 1 : -1);
+    onWidth(Math.round(Math.min(RAIL_MAX, Math.max(RAIL_MIN, drag.current.w + dx))));
+  };
+  const end = () => {
+    drag.current = null;
+  };
+  return (
+    <div
+      className="elm-sash"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="drag to resize, double-click to reset"
+      data-tip="drag to resize, double-click to reset"
+      onPointerDown={start}
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onDoubleClick={() => onWidth(null)}
+    />
+  );
+}
+
+/** A block of filters in a rail: chips that wrap onto as many lines as they need. */
+export function Filters({ children }: { children: ReactNode }) {
+  return <div className="elm-filters">{children}</div>;
 }
 
 /** The workspace: the middle region, under its header and any sub-bars. */

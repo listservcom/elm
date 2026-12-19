@@ -1,7 +1,7 @@
 // The kind tree, for a left rail: the kinds in the perspective picked (canon, ready, emerging, weak,
 // rejected), each with its things counted (directly / in all, under it). Picking a kind shows it.
 import type { Bucket, KindNode } from "@elm/onto-curate";
-import { Chips, SubBar, useRemembered } from "@elm/ui";
+import { Chips, Filters, useRemembered } from "@elm/ui";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useData } from "./context";
@@ -39,9 +39,9 @@ export function KindTree({ selected, onSelect, name = "kinds" }: { selected?: st
 
   return (
     <div className="onto-tree">
-      <SubBar>
+      <Filters>
         <Chips items={PERSPECTIVES} value={buckets} onChange={setBuckets} />
-      </SubBar>
+      </Filters>
       <div role="tree" aria-label="kinds">
         {rows.map(({ node: n, depth }) => (
           <div

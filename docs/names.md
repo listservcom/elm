@@ -28,7 +28,8 @@ new core concept gets its name here before it gets code. When a word changes, ch
 | slot | what a proposal fills, one at a time: tofu's parent, a thing's kind. Proposals in a slot are rivals |
 | rival | another proposal for the same slot: tofu under protein food instead of soy food |
 | bucket | how far a proposal has come: canon, ready, emerging, weak, or rejected |
-| decision | what a person did with a proposal: accept, reject, merge, rename, make attribute |
+| decision | what a person did with a proposal: propose, accept, reject or reopen |
+| fold | what an accepted alias or split does: one kind goes into another, with its things and children. Reopening it unfolds |
 | canon | what decisions have accepted |
 | support | the evidence behind a proposal: its players, rounds, samples and judge marks |
 | actor | who made an assertion: a player, a judge, a person, a librarian |

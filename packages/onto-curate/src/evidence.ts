@@ -61,6 +61,7 @@ export async function rounds(db: Db): Promise<RoundInfo[]> {
       count(distinct a.sample)::int as samples,
       count(distinct a.proposal_id) filter (where p.status = 'proposed')::int as open
     from ${t.assertion} a left join ${t.proposal} p on p.id = a.proposal_id
+    where a.round <> 'person'
     group by a.round order by a.round desc`);
   return rows.rows;
 }

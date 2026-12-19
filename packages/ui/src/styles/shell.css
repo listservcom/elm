@@ -29,8 +29,18 @@
 .elm-shell[data-top="closed"] .elm-fab { background: color-mix(in srgb, var(--card) 70%, transparent); }
 
 /* rails: a side column. Open it is --rail-w wide; closed it keeps only its toggle, which does not move */
-.elm-rail { width: var(--rail-w); flex: none; display: flex; flex-direction: column; min-height: 0;
+.elm-rail { position: relative; width: var(--rail-w); flex: none; display: flex; flex-direction: column; min-height: 0;
   background: var(--side); transition: width .22s ease; overflow: hidden; }
+/* while a sash is dragged the width follows the pointer at once */
+.elm-rail:has(.elm-sash:active) { transition: none; }
+/* the sash: a thin strip on the rail's inner edge, shown on hover */
+.elm-sash { position: absolute; top: 0; bottom: 0; width: 6px; z-index: 3; cursor: col-resize; touch-action: none; }
+.elm-rail[data-side="left"] .elm-sash { right: 0; }
+.elm-rail[data-side="right"] .elm-sash { left: 0; }
+.elm-sash:hover, .elm-sash:active { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+/* filters in a rail: chips wrap, inset like any row */
+.elm-filters { position: sticky; top: 0; z-index: 2; background: var(--side); padding: 8px var(--indent-r) 8px var(--indent-l);
+  border-bottom: 1px solid var(--line); flex: none; }
 .elm-rail[data-side="left"] { border-right: 1px solid var(--line); }
 .elm-rail[data-side="right"] { border-left: 1px solid var(--line); }
 .elm-rail[data-open="false"] { width: var(--rail-closed); }
