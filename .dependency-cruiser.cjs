@@ -1,6 +1,8 @@
 // The boundaries. Dependencies point one way: apps -> views -> engines -> kernel and ui.
 // `pnpm boundaries` fails when an import breaks a rule here. Add an engine to ENGINES when it lands.
 const ENGINES = ["onto", "onto-curate", "loci", "acta", "extract"];
+// views may import engines (type-only in the browser), never apps or other views
+const VIEWS = ["onto-view"];
 const engine = `^packages/(${ENGINES.join("|")})/`;
 
 module.exports = {
@@ -39,6 +41,13 @@ module.exports = {
       severity: "error",
       from: { path: engine, pathNot: "^packages/onto-curate/" },
       to: { path: engine, pathNot: "^packages/$1/" },
+    },
+    {
+      name: "engines-dont-import-views",
+      comment: "A view sits on top of an engine, never under it.",
+      severity: "error",
+      from: { path: engine },
+      to: { path: `^packages/(${VIEWS.join("|")})/` },
     },
     {
       name: "engines-have-no-ui",

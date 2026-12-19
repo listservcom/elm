@@ -68,3 +68,6 @@
 .elm-rail .elm-header-title { font-size: 13px; font-weight: 400; color: var(--soft); flex: 1; min-width: 0; }
 .elm-header-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .elm-workspace > .elm-header .elm-header-actions { margin-right: -6px; }
+/* a sub-bar is one row: its chips scroll sideways instead of wrapping */
+.elm-subbar .elm-chips { flex-wrap: nowrap; overflow-x: auto; min-width: 0; }
+.elm-subbar .elm-chip { flex: none; }

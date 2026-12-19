@@ -4,17 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "pnpm run --parallel \"/^dev:/\"",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "onto": "tsx scripts/onto.ts",
-    "play": "tsx scripts/play.ts"
+    "play": "tsx scripts/play.ts",
+    "dev:web": "vite",
+    "dev:api": "tsx watch --clear-screen=false src/server/main.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
     "@elm/onto-curate": "workspace:*",
+    "@elm/onto-view": "workspace:*",
     "@elm/ui": "workspace:*",
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
     "lucide-react": "^1.94.0",
     "openai": "^7.79.0",
     "react": "^19.3.1",

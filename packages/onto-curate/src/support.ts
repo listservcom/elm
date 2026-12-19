@@ -75,6 +75,8 @@ export interface ProposalFilter {
   round?: string;
   change?: Change[];
   subject?: string;
+  /** proposals with this kind or thing as their subject or their object */
+  about?: string;
   buckets?: Bucket[];
 }
 
@@ -139,6 +141,7 @@ export async function proposals(db: Db, filter: ProposalFilter = {}): Promise<Pr
     .filter((v) => !touched || touched.has(v.id))
     .filter((v) => !filter.change || filter.change.includes(v.change))
     .filter((v) => !filter.subject || v.subject === filter.subject)
+    .filter((v) => !filter.about || v.subject === filter.about || v.object === filter.about)
     .filter((v) => !filter.buckets || filter.buckets.includes(v.bucket))
     .sort((a, b) => b.support.for - a.support.for || a.id.localeCompare(b.id));
 }

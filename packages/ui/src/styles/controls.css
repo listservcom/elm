@@ -50,3 +50,24 @@
   padding: 10px var(--indent-r) 10px var(--in, 18px); border-bottom: 1px solid var(--line); }
 .elm-row:hover { background: var(--hover); }
 .elm-row[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+
+/* a text button, for an action with a name: flat, a soft tile on hover. Primary takes the accent */
+.elm-btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 7px;
+  height: var(--sub-ctl); padding: 0 10px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap; flex: none; }
+.elm-btn:hover { background: var(--tile-hover); }
+.elm-btn:active { background: var(--tile-press); }
+.elm-btn[data-primary="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-ink); }
+.elm-btn[data-primary="true"]:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.elm-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* a table: flush, one line per row, the header a sub-bar. Rows inset by the indents like any list */
+.elm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.elm-table th { position: sticky; top: 0; z-index: 1; height: var(--hdr-h); background: var(--card); text-align: left;
+  font-weight: 400; color: var(--soft); font-size: 12px; border-bottom: 1px solid var(--line); padding: 0 8px; white-space: nowrap; }
+.elm-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.elm-table th:first-child, .elm-table td:first-child { padding-left: var(--indent-l); }
+.elm-table th:last-child, .elm-table td:last-child { padding-right: var(--indent-r); }
+.elm-table tbody tr:hover { background: var(--hover); }
+.elm-table tbody tr[aria-selected="true"] { background: var(--accent-soft); }
+.elm-table .num { text-align: right; font-variant-numeric: tabular-nums; }

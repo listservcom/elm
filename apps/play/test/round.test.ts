@@ -94,6 +94,12 @@ describe("a round", () => {
     expect(turn.problems).toEqual(["rate limited"]);
   });
 
+  it("plays a second round with the same players and judge", async () => {
+    await playRound({ db, paths, id: "r0", samples: ["receipt.txt"], repeats: 1, asker: scripted });
+    const again = await playRound({ db, paths, id: "r1", samples: ["receipt.txt"], repeats: 1, asker: scripted });
+    expect(again).toMatchObject({ turns: 2, judged: 2 });
+  });
+
   it("refuses to play a version that changed after it played", async () => {
     await playRound({ db, paths, id: "r0", samples: ["receipt.txt"], repeats: 1, players: ["plain-0.0"], judge: false, asker: scripted });
     const file = join(paths.games, "ontology", "players", "plain-0.0.json");

@@ -1,0 +1,4 @@
+/* the play view's own parts. Tokens only */
+.play-round-id { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.play-round-what, .play-soft { color: var(--soft); font-size: 12px; }
+.play-bad { color: var(--red); font-size: 12px; }

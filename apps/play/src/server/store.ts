@@ -11,7 +11,7 @@
 //   data/onto/decisions.jsonl                          a person's decisions, in git (at the repo root)
 import { SchemaChanged, ingestJudge, ingestPlayer, open, replay, type Db, type Turn } from "@elm/onto-curate";
 import { jsonlLog, readDecisions } from "@elm/onto-curate/files";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 export interface Paths {
@@ -67,10 +67,35 @@ export async function ingestAll(db: Db, paths: Paths = PATHS) {
   return { players: players.length, judges: judges.length, decisions: 0, problems };
 }
 
-// PGlite makes its own folder, but not the folders above it: on a fresh clone work/ is not there yet
-function openAt(paths: Paths) {
+// PGlite makes its own folder, but not the folders above it: on a fresh clone work/ is not there yet.
+// PGlite also allows one process per database, so a lock file says who has it open: the dev server,
+// or a terminal command. A lock left by a process that is gone is taken over.
+async function openAt(paths: Paths) {
   mkdirSync(dirname(paths.db), { recursive: true });
-  return open(paths.db);
+  const lock = `${paths.db}.lock`;
+  if (existsSync(lock)) {
+    const pid = Number(readFileSync(lock, "utf8"));
+    if (pid && pid !== process.pid && alive(pid))
+      throw new Error(`the database is open in another process (pid ${pid}), likely \`pnpm dev\`: use the browser, or stop it first`);
+  }
+  writeFileSync(lock, String(process.pid));
+  const opened = await open(paths.db);
+  return {
+    ...opened,
+    close: async () => {
+      await opened.close();
+      rmSync(lock, { force: true });
+    },
+  };
+}
+
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Delete the database and build it again from the turn files and the decisions log. */

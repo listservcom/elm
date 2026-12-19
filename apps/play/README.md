@@ -35,5 +35,20 @@ pnpm onto reset                    # rebuild the database from the turn files an
 | `work/rounds/<round>/` | what a round made: `round.json`, `turns/`, `calls/` (ignored by git) |
 | `work/onto/` | the database, rebuilt from the turn files whenever needed (ignored by git) |
 
-The web app (`pnpm dev`) shows the shell with the play and onto views, still empty. Next: the server
-the views talk to, and the proposal queue.
+## In the browser
+
+`pnpm dev` runs the web app and the lab's server (`src/server/main.ts`, on port 8787) together; open
+http://localhost:5173.
+
+- **play**: pick a round on the left. **review** is the queue of everything the round said: filter by
+  kind of change and bucket, check rows and accept or reject them as one batch, or accept all ready.
+  Keys: j and k move, a accepts, r rejects, x checks, u undoes the last batch. The right rail shows the
+  proposal picked, its rivals (pick one) and the evidence behind it. **turns** lists each turn: who,
+  which sample, how many things, what went wrong, time and tokens.
+- **onto**: the kind tree on the left, through the perspectives you pick (canon, ready, emerging,
+  weak, rejected), with things counted here and in all. A kind's **things**, **evidence** and
+  **history**, and on the right its card: parents, aliases, attribute splits, and **accept node**.
+
+The server holds the database while it runs, so `pnpm onto` and `pnpm play round` refuse to open it
+then: stop `pnpm dev` first. Decisions made in the browser go to `data/onto/decisions.jsonl` like any
+other.

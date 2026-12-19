@@ -59,18 +59,22 @@ async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void
  * A played version never changes: if an earlier round played a player (or judge) with another guide,
  * model or prompt than the files hold now, the round is refused. Make a new version instead.
  */
-function checkPlayed(paths: Paths, game: string, who: (Player | Judge)[]): void {
+function checkPlayed(paths: Paths, game: string, players: Player[], judge: Judge | undefined): void {
   if (!existsSync(paths.rounds)) return;
+  const next = (name: string) => name.replace(/(\d+)$/, (n) => String(Number(n) + 1));
   for (const round of readdirSync(paths.rounds)) {
     const file = join(paths.rounds, round, "round.json");
     if (!existsSync(file)) continue;
     const played = JSON.parse(readFileSync(file, "utf8")) as { game: string; players: Player[]; judge?: Judge };
     if (played.game !== game) continue;
-    for (const now of who) {
-      const then = [...played.players, played.judge].find((p) => p && p.name === now.name);
+    // a player and a judge may share a name: each is checked against its own kind
+    const pairs: [Player | Judge, Player | Judge | undefined][] = [
+      ...players.map((now): [Player, Player | undefined] => [now, played.players.find((p) => p.name === now.name)]),
+      ...(judge ? [[judge, played.judge?.name === judge.name ? played.judge : undefined] as [Judge, Judge | undefined]] : []),
+    ];
+    for (const [now, then] of pairs)
       if (then && JSON.stringify(then) !== JSON.stringify(now))
-        throw new Error(`${now.name} played in ${round} and has changed since: make a new version (like ${now.name.replace(/(\d+)$/, (n) => String(Number(n) + 1))})`);
-    }
+        throw new Error(`${now.name} played in ${round} and has changed since: make a new version (like ${next(now.name)})`);
   }
 }
 
@@ -79,7 +83,7 @@ export async function playRound(o: RoundOptions): Promise<RoundSummary> {
   const game = loadGame(paths.games, o.game ?? "ontology");
   const players = (o.players ?? game.players).map((name) => loadPlayer(paths.games, game.name, name));
   const judge = o.judge === false ? undefined : loadJudge(paths.games, game.name, game.judge);
-  checkPlayed(paths, game.name, judge ? [...players, judge] : players);
+  checkPlayed(paths, game.name, players, judge);
   const samples = o.samples ?? game.samples;
   const repeats = o.repeats ?? game.repeats;
   const asker = o.asker ?? realAsk;

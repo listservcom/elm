@@ -1,7 +1,11 @@
-// The lab. Two views for now, both empty frames waiting for their parts:
-// play runs games and reviews rounds; onto curates the ontology the games build.
-// The onto view moves to packages/onto-view once it has content, so other hosts can mount it.
+// The lab. Two views on the shell:
+//   play: pick a round (left), look at its turns or review what it said (workspace), inspect a proposal (right)
+//   onto: pick a kind (left), look at its things, evidence or history (workspace), its card or a proposal (right)
+// The onto parts come from @elm/onto-view, so another host can mount the same ones.
 import { Header, LookControls, Rail, Shell, Tabs, TopBar, Workspace, useRemembered, type Choice } from "@elm/ui";
+import { History, KindCard, KindTree, OntoProvider, ProposalInspector, ProposalQueue, ThingsTable, httpOnto } from "@elm/onto-view";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { RoundList, Turns } from "./play";
 
 type View = "play" | "onto";
 const VIEWS: Choice<View>[] = [
@@ -10,47 +14,83 @@ const VIEWS: Choice<View>[] = [
 ];
 
 export function App() {
+  const api = useMemo(() => httpOnto("/api/onto"), []);
   const [view, setView] = useRemembered<View>("play:view", "play");
   return (
+    <OntoProvider api={api}>
+      {view === "play" ? <PlayView top={<Top view={view} setView={setView} />} /> : <OntoView top={<Top view={view} setView={setView} />} />}
+    </OntoProvider>
+  );
+}
+
+function Top({ view, setView }: { view: View; setView: (v: View) => void }) {
+  return <TopBar title="elm" views={<Tabs label="views" items={VIEWS} value={view} onChange={setView} />} controls={<LookControls />} />;
+}
+
+type RoundMode = "turns" | "review";
+const ROUND_MODES: Choice<RoundMode>[] = [
+  { id: "review", label: "review" },
+  { id: "turns", label: "turns" },
+];
+
+function PlayView({ top }: { top: ReactNode }) {
+  const [round, setRound] = useRemembered<string>("play:round", "");
+  const [mode, setMode] = useRemembered<RoundMode>("play:mode", "review");
+  const [proposal, setProposal] = useState<string | null>(null);
+  useEffect(() => setProposal(null), [round]);
+  return (
     <Shell
-      top={
-        <TopBar
-          title="elm"
-          views={<Tabs label="views" items={VIEWS} value={view} onChange={setView} />}
-          controls={<LookControls />}
-        />
+      top={top}
+      left={
+        <Rail side="left" name="play:left" title="rounds">
+          <RoundList selected={round} onSelect={setRound} />
+        </Rail>
       }
-      left={view === "play" ? <Rail key="play-left" side="left" name="play:left" title="games" /> : <Rail key="onto-left" side="left" name="onto:left" title="kinds" />}
-      right={<Rail key={`${view}-right`} side="right" name={`${view}:right`} title="inspect" />}
+      right={
+        <Rail side="right" name="play:right" title="inspect">
+          {proposal && <ProposalInspector id={proposal} onSelect={setProposal} />}
+        </Rail>
+      }
     >
-      {view === "play" ? <PlayWorkspace /> : <OntoWorkspace />}
+      <Workspace header={<Header title={round || "round"} modes={<Tabs label="modes" items={ROUND_MODES} value={mode} onChange={setMode} />} />}>
+        {round && mode === "review" && <ProposalQueue key={round} round={round} selected={proposal} onSelect={setProposal} name="round-queue" />}
+        {round && mode === "turns" && <Turns round={round} />}
+      </Workspace>
     </Shell>
   );
 }
 
-// a round, in one of three modes: its turns as they play, the review of what they said, the scores
-type RoundMode = "turns" | "review" | "scores";
-const ROUND_MODES: Choice<RoundMode>[] = [
-  { id: "turns", label: "turns" },
-  { id: "review", label: "review" },
-  { id: "scores", label: "scores" },
-];
-
-function PlayWorkspace() {
-  const [mode, setMode] = useRemembered<RoundMode>("play:mode", "review");
-  return <Workspace header={<Header title="round" modes={<Tabs label="modes" items={ROUND_MODES} value={mode} onChange={setMode} />} />} />;
-}
-
-// a kind, in one of four modes: its subtree, its things, the evidence about it, its decisions
-type KindMode = "graph" | "things" | "evidence" | "history";
+type KindMode = "things" | "evidence" | "history";
 const KIND_MODES: Choice<KindMode>[] = [
-  { id: "graph", label: "graph" },
   { id: "things", label: "things" },
   { id: "evidence", label: "evidence" },
   { id: "history", label: "history" },
 ];
 
-function OntoWorkspace() {
-  const [mode, setMode] = useRemembered<KindMode>("onto:mode", "graph");
-  return <Workspace header={<Header title="thing" modes={<Tabs label="modes" items={KIND_MODES} value={mode} onChange={setMode} />} />} />;
+function OntoView({ top }: { top: ReactNode }) {
+  const [kind, setKind] = useRemembered<string>("onto:kind", "thing");
+  const [mode, setMode] = useRemembered<KindMode>("onto:mode", "things");
+  const [proposal, setProposal] = useState<string | null>(null);
+  useEffect(() => setProposal(null), [kind, mode]);
+  return (
+    <Shell
+      top={top}
+      left={
+        <Rail side="left" name="onto:left" title="kinds">
+          <KindTree selected={kind} onSelect={setKind} />
+        </Rail>
+      }
+      right={
+        <Rail side="right" name="onto:right" title={proposal ? "proposal" : "kind"}>
+          {proposal ? <ProposalInspector id={proposal} onSelect={setProposal} /> : <KindCard kind={kind} onSelectProposal={setProposal} />}
+        </Rail>
+      }
+    >
+      <Workspace header={<Header title={kind} modes={<Tabs label="modes" items={KIND_MODES} value={mode} onChange={setMode} />} />}>
+        {mode === "things" && <ThingsTable kind={kind} onSelectKind={setKind} />}
+        {mode === "evidence" && <ProposalQueue key={kind} about={kind} selected={proposal} onSelect={setProposal} name="kind-queue" />}
+        {mode === "history" && <History subject={kind === "thing" ? undefined : kind} />}
+      </Workspace>
+    </Shell>
+  );
 }

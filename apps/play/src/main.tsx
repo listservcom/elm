@@ -1,4 +1,6 @@
 import "@elm/ui/styles.css";
+import "@elm/onto-view/styles.css";
+import "./play.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
