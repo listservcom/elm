@@ -49,6 +49,12 @@ http://localhost:5173.
   weak, rejected), with things counted here and in all. A kind's **things**, **evidence** and
   **history**, and on the right its card: parents, aliases, attribute splits, and **accept node**.
 
+- **new round**: the + at the top of the rounds rail. Pick players, samples, tries and the judge; the
+  estimate of turns, tokens and time comes from what turns cost before. A round needs the keys its
+  models use in `.env`; the form says which are missing. While it plays, the rail and the header count
+  its turns, the review and scores fill in as they land, and **stop** lets the turns already asking
+  finish but starts no more.
+
 The server holds the database while it runs, so `pnpm onto` and `pnpm play round` refuse to open it
-then: stop `pnpm dev` first. Decisions made in the browser go to `data/onto/decisions.jsonl` like any
+then: stop `pnpm dev` first, or play the round from the browser. Decisions made in the browser go to `data/onto/decisions.jsonl` like any
 other.

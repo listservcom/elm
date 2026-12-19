@@ -2,10 +2,12 @@
 //   play: pick a round (left), look at its turns or review what it said (workspace), inspect a proposal (right)
 //   onto: pick a kind (left), look at its things, evidence or history (workspace), its card or a proposal (right)
 // The onto parts come from @elm/onto-view, so another host can mount the same ones.
-import { Header, LookControls, Rail, Shell, Tabs, TopBar, Workspace, useRemembered, type Choice } from "@elm/ui";
-import { History, KindCard, KindTree, OntoProvider, ProposalInspector, ProposalQueue, ThingsTable, httpOnto } from "@elm/onto-view";
+import { Button, Header, IconButton, LookControls, Rail, Shell, Tabs, TopBar, Workspace, useRemembered, type Choice } from "@elm/ui";
+import { History, KindCard, KindTree, OntoProvider, ProposalInspector, ProposalQueue, ThingsTable, httpOnto, useOnto } from "@elm/onto-view";
+import { Plus } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { RoundList, Turns } from "./play";
+import { NewRound } from "./newround";
+import { RoundList, Turns, useRunning } from "./play";
 import { Scores } from "./scores";
 
 type View = "play" | "onto";
@@ -36,16 +38,21 @@ const ROUND_MODES: Choice<RoundMode>[] = [
 ];
 
 function PlayView({ top }: { top: ReactNode }) {
+  const { changed } = useOnto();
   const [round, setRound] = useRemembered<string>("play:round", "");
   const [mode, setMode] = useRemembered<RoundMode>("play:mode", "review");
   const [proposal, setProposal] = useState<string | null>(null);
+  const { running, look, stop } = useRunning(() => changed());
   useEffect(() => setProposal(null), [round]);
+  const tick = running ? running.turns + running.judged + (running.done ? 1 : 0) : 0;
+  const playing = running && !running.done && running.id === round;
+  const isNew = round === "new";
   return (
     <Shell
       top={top}
       left={
-        <Rail side="left" name="play:left" title="rounds">
-          <RoundList selected={round} onSelect={setRound} />
+        <Rail side="left" name="play:left" title="rounds" actions={<IconButton icon={Plus} label="new round" on={isNew} onClick={() => setRound("new")} />}>
+          <RoundList selected={round} onSelect={setRound} running={running} tick={tick} />
         </Rail>
       }
       right={
@@ -54,10 +61,39 @@ function PlayView({ top }: { top: ReactNode }) {
         </Rail>
       }
     >
-      <Workspace header={<Header title={round || "round"} modes={<Tabs label="modes" items={ROUND_MODES} value={mode} onChange={setMode} />} />}>
-        {round && mode === "review" && <ProposalQueue key={round} round={round} selected={proposal} onSelect={setProposal} name="round-queue" />}
-        {round && mode === "turns" && <Turns round={round} />}
-        {round && mode === "scores" && <Scores round={round} />}
+      <Workspace
+        header={
+          <Header
+            title={isNew ? "new round" : round || "round"}
+            modes={isNew ? undefined : <Tabs label="modes" items={ROUND_MODES} value={mode} onChange={setMode} />}
+            actions={
+              playing ? (
+                <>
+                  <span className="play-playing">
+                    playing {running.turns}/{running.planned}
+                    {running.judgeTurns ? ` · judged ${running.judged}` : ""}
+                    {running.failed ? ` · ${running.failed} failed` : ""}
+                  </span>
+                  <Button onClick={stop}>stop</Button>
+                </>
+              ) : undefined
+            }
+          />
+        }
+      >
+        {isNew && (
+          <NewRound
+            onStarted={(id) => {
+              setRound(id);
+              setMode("turns");
+              void look();
+            }}
+          />
+        )}
+        {!isNew && round && mode === "review" && <ProposalQueue key={round} round={round} selected={proposal} onSelect={setProposal} name="round-queue" />}
+        {!isNew && round && mode === "turns" && <Turns round={round} tick={tick} />}
+        {!isNew && round && mode === "scores" && <Scores round={round} tick={tick} />}
+        {!isNew && running?.id === round && running.done && running.error && <div className="onto-error">{running.error}</div>}
       </Workspace>
     </Shell>
   );

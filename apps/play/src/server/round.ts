@@ -21,6 +21,8 @@ export interface RoundOptions {
   concurrency?: number;
   paths?: Paths;
   onTurn?: (event: TurnEvent) => void;
+  /** stop: turns not yet started do not start; turns already asking finish */
+  signal?: AbortSignal;
 }
 
 export interface TurnEvent {
@@ -37,6 +39,32 @@ export interface RoundSummary {
   judged: number;
   failed: number;
   assertions: number;
+  stopped: boolean;
+}
+
+export interface Plan {
+  game: string;
+  players: string[];
+  samples: string[];
+  repeats: number;
+  judge: string | null;
+  /** player turns, and the judge's turns at most (it skips a turn that failed or found nothing) */
+  turns: number;
+  judgeTurns: number;
+}
+
+/** What a round with these options would play, without playing it, and whether it may play at all. */
+export function plan(o: Omit<RoundOptions, "db">): Plan {
+  const paths = o.paths ?? PATHS;
+  const game = loadGame(paths.games, o.game ?? "ontology");
+  const players = (o.players ?? game.players).map((name) => loadPlayer(paths.games, game.name, name));
+  const judge = o.judge === false ? undefined : loadJudge(paths.games, game.name, game.judge);
+  checkPlayed(paths, game.name, players, judge);
+  const samples = o.samples ?? game.samples;
+  for (const s of samples) loadSample(paths.games, s);
+  const repeats = o.repeats ?? game.repeats;
+  const turns = players.length * samples.length * repeats;
+  return { game: game.name, players: players.map((p) => p.name), samples, repeats, judge: judge?.name ?? null, turns, judgeTurns: judge ? turns : 0 };
 }
 
 const stamp = () => new Date().toISOString().slice(0, 16).replace("T", "-").replace(":", "");
@@ -47,10 +75,10 @@ const callSummary = (c: Call) => ({
 });
 
 // a few at a time: model calls are slow, and many at once only run into rate limits
-async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void>): Promise<void> {
+async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void>, signal?: AbortSignal): Promise<void> {
   let next = 0;
   const lanes = Array.from({ length: Math.min(size, items.length) }, async () => {
-    while (next < items.length) await work(items[next++]!);
+    while (next < items.length && !signal?.aborted) await work(items[next++]!);
   });
   await Promise.all(lanes);
 }
@@ -97,9 +125,9 @@ export async function playRound(o: RoundOptions): Promise<RoundSummary> {
 
   // every player in a round sees the same digest: the ontology as it stood when the round began
   const digest = await digestOf(o.db, { buckets: game.digest });
-  write(join(dir, "round.json"), { id, game: game.name, samples, repeats, players, judge, digest });
+  write(join(dir, "round.json"), { id, game: game.name, samples, repeats, players, judge, digest, planned: players.length * samples.length * repeats });
 
-  const summary: RoundSummary = { id, turns: 0, judged: 0, failed: 0, assertions: 0 };
+  const summary: RoundSummary = { id, turns: 0, judged: 0, failed: 0, assertions: 0, stopped: false };
   const jobs = players.flatMap((player) =>
     samples.flatMap((sample) => Array.from({ length: repeats }, (_, i) => ({ player, sample, n: i + 1 }))),
   );
@@ -135,6 +163,7 @@ export async function playRound(o: RoundOptions): Promise<RoundSummary> {
     summary.assertions += jingested.assertions;
     if (jcall.error) summary.failed++;
     o.onTurn?.({ run, actor: jturn.actor, error: jcall.error, assertions: jingested.assertions, problems: jproblems });
-  });
+  }, o.signal);
+  summary.stopped = o.signal?.aborted ?? false;
   return summary;
 }

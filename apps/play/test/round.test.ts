@@ -110,6 +110,20 @@ describe("a round", () => {
   });
 });
 
+describe("stopping a round", () => {
+  it("starts no turn after a stop", async () => {
+    const stop = new AbortController();
+    let asked = 0;
+    const slow: Asker = async (a) => {
+      asked++;
+      if (asked === 1) stop.abort();
+      return scripted(a);
+    };
+    const summary = await playRound({ db, paths, id: "r0", repeats: 2, judge: false, concurrency: 1, asker: slow, signal: stop.signal });
+    expect(summary).toMatchObject({ turns: 1, stopped: true });
+  });
+});
+
 describe("jsonOf", () => {
   it("finds the object in an answer with words around it", () => {
     expect(jsonOf('{"a":1}')).toEqual({ a: 1 });

@@ -1,7 +1,7 @@
 // The play view's own parts: the rounds to pick from, and a round's turns. They read the lab's files
 // through /api/play, and the open proposals of each round through the onto api.
 import { useData } from "@elm/onto-view";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface RoundFile {
   id: string;
@@ -39,8 +39,57 @@ function useJson<T>(url: string | null, key = ""): T | undefined {
   return data;
 }
 
-export function RoundList({ selected, onSelect }: { selected: string; onSelect: (id: string) => void }) {
-  const files = useJson<RoundFile[]>("/api/play/rounds");
+/** The round playing now, if any: polled while it plays. `onProgress` runs each time a turn lands. */
+export interface Running {
+  id: string;
+  planned: number;
+  judgeTurns: number;
+  turns: number;
+  judged: number;
+  failed: number;
+  done: boolean;
+  stopped: boolean;
+  error: string;
+}
+
+export function useRunning(onProgress: () => void) {
+  const [running, setRunning] = useState<Running | null>(null);
+  const last = useRef(-1);
+  const progress = useRef(onProgress);
+  progress.current = onProgress;
+  const look = useCallback(async () => {
+    const r = (await fetch("/api/play/running").then((x) => x.json()).catch(() => null)) as Running | null;
+    setRunning(r);
+    const tick = r ? r.turns + r.judged + (r.done ? 1 : 0) : 0;
+    if (last.current >= 0 && tick !== last.current) progress.current();
+    last.current = tick;
+    return r;
+  }, []);
+  useEffect(() => {
+    void look();
+  }, [look]);
+  useEffect(() => {
+    if (!running || running.done) return;
+    const timer = setInterval(() => void look(), 2000);
+    return () => clearInterval(timer);
+  }, [running, look]);
+  const stop = async () => {
+    await fetch("/api/play/running/stop", { method: "POST" });
+    await look();
+  };
+  return { running, look, stop };
+}
+
+export function RoundList({
+  selected, onSelect, running, tick,
+}: {
+  selected: string;
+  onSelect: (id: string) => void;
+  running: Running | null;
+  /** changes as a playing round's turns land, so the list loads again */
+  tick: number;
+}) {
+  const files = useJson<RoundFile[]>("/api/play/rounds", String(tick));
   const { data: open } = useData((a) => a.rounds(), "rounds");
   const openBy = new Map((open ?? []).map((r) => [r.id, r.open]));
   useEffect(() => {
@@ -52,8 +101,17 @@ export function RoundList({ selected, onSelect }: { selected: string; onSelect: 
         <button key={r.id} type="button" className="elm-row" aria-current={r.id === selected} onClick={() => onSelect(r.id)}>
           <div className="play-round-id">{r.id}</div>
           <div className="play-round-what">
-            {r.players.length} players · {r.samples.length} samples × {r.repeats}
-            {openBy.get(r.id) ? ` · ${openBy.get(r.id)} open` : ""}
+            {running?.id === r.id && !running.done ? (
+              <span className="play-playing">
+                playing {running.turns}/{running.planned}
+                {running.judgeTurns ? `, judged ${running.judged}` : ""}
+              </span>
+            ) : (
+              <>
+                {r.players.length} players · {r.samples.length} samples × {r.repeats}
+                {openBy.get(r.id) ? ` · ${openBy.get(r.id)} open` : ""}
+              </>
+            )}
           </div>
         </button>
       ))}
@@ -62,10 +120,11 @@ export function RoundList({ selected, onSelect }: { selected: string; onSelect: 
 }
 
 /** A round's turns, as the lab's files have them. */
-export const useTurns = (round: string) => useJson<TurnSummary[]>(`/api/play/rounds/${encodeURIComponent(round)}`, round);
+export const useTurns = (round: string, tick = 0) =>
+  useJson<TurnSummary[]>(`/api/play/rounds/${encodeURIComponent(round)}`, `${round}|${tick}`);
 
-export function Turns({ round }: { round: string }) {
-  const turns = useTurns(round);
+export function Turns({ round, tick = 0 }: { round: string; tick?: number }) {
+  const turns = useTurns(round, tick);
   return (
     <table className="elm-table">
       <thead>

@@ -5,3 +5,7 @@
 .play-score { font-weight: 500; }
 .play-of { color: var(--soft); font-size: 11px; }
 .play-judges { margin-top: 24px; }
+.play-playing { color: var(--blue); font-size: 12px; font-variant-numeric: tabular-nums; }
+.play-new { display: flex; flex-direction: column; }
+.play-new-sec { padding: 12px var(--indent-r) 12px var(--indent-l); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.play-estimate { color: var(--soft); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

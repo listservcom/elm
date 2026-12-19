@@ -9,11 +9,11 @@ const pct = (r: Ratio) => (r.of ? `${Math.round((100 * r.right) / r.of)}%` : "")
 const count = (r: Ratio) => (r.of ? `${r.right}/${r.of}` : "");
 const name = (actor: string) => actor.replace(/^(player|judge):/, "");
 
-export function Scores({ round }: { round: string }) {
+export function Scores({ round, tick = 0 }: { round: string; tick?: number }) {
   const [scope, setScope] = useRemembered<string[]>("scores:scope", ["round"]);
   const only = scope.includes("round");
   const { data } = useData((a) => a.scores(only ? round : undefined), `${round}|${only}`);
-  const turns = useTurns(round);
+  const turns = useTurns(round, tick);
 
   // what a turn costs, for this round's turns: every round's files would be a second load for little
   const cost = new Map<string, { tokens: number; seconds: number; turns: number }>();
