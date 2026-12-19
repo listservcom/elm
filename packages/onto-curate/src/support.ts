@@ -6,7 +6,8 @@ import type { Change } from "./proposals";
 import * as t from "./schema";
 
 export const THRESHOLDS = {
-  ready: { confidence: 0.8, players: 3, rounds: 2, rivalShare: 0.2 },
+  // players: distinct players for it. 2 while the game has two players; raise it as players are added
+  ready: { confidence: 0.8, players: 2, rounds: 2, rivalShare: 0.2 },
   emerging: { confidence: 0.5 },
   /** a rival this close to the leader makes a proposal disputed */
   disputed: { rivalShare: 0.8 },

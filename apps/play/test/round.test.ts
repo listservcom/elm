@@ -31,11 +31,11 @@ afterEach(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-// a player that names tofu under soy food (or, for the claude player, protein food), and a judge
+// a player that names tofu under soy food (or, for the player without reasoning, protein food), and a judge
 // that moves protein food's tofu to soy food
 const scripted: Asker = async (a: Ask): Promise<Call> => {
   const judging = a.text.includes("The player's answer:");
-  const parent = a.model.startsWith("claude") ? "protein food" : "soy food";
+  const parent = a.reasoning === "none" ? "protein food" : "soy food";
   const answer = judging
     ? {
         things: [
