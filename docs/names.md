@@ -25,7 +25,9 @@ new core concept gets its name here before it gets code. When a word changes, ch
 | overlay | a person's own kinds and aliases on top of a release |
 | assertion | one claim by one actor, never edited: "this thing is a tofu", "tofu is a soy food" |
 | proposal | a change to the ontology that assertions support or dispute |
+| slot | what a proposal fills, one at a time: tofu's parent, a thing's kind. Proposals in a slot are rivals |
 | rival | another proposal for the same slot: tofu under protein food instead of soy food |
+| bucket | how far a proposal has come: canon, ready, emerging, weak, or rejected |
 | decision | what a person did with a proposal: accept, reject, merge, rename, make attribute |
 | canon | what decisions have accepted |
 | support | the evidence behind a proposal: its players, rounds, samples and judge marks |

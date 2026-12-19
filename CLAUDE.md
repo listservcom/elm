@@ -27,8 +27,9 @@ there before it gets code. Use the words exactly, in code and in the UI.
 
 - Files are the truth; the database can be rebuilt. What a run makes goes to `work/` as files.
   Decisions a person makes are appended to files under `data/`, in git.
-- Schemas are Drizzle `schema.ts` files, synced with `drizzle-kit push`. No migration files until
-  a schema settles. `pnpm db:reset` rebuilds a database from its schema and the files.
+- Schemas are Drizzle `schema.ts` files. No migrations until a schema settles: a database remembers
+  the schema it was made with, and when `schema.ts` changes it is rebuilt from files (the lab does
+  this on its own; `pnpm db:reset` does it on demand). So change a schema freely.
 - The local database is PGlite (Postgres in process): the same SQL that Supabase runs later.
 
 ## The look
@@ -47,6 +48,8 @@ The v1 repos are reference. Bring a piece over on purpose, reshape it to fit her
 pnpm install
 pnpm dev          # apps/play
 pnpm check        # typecheck + tests + boundaries: run before every commit
+pnpm db:reset     # rebuild the lab's database from its files
+pnpm onto tree    # look at the ontology: tree, digest, proposals, accept <kind>
 ```
 
 ## Writing

@@ -12,7 +12,9 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run && pnpm boundaries",
     "boundaries": "depcruise packages apps --config .dependency-cruiser.cjs",
-    "check": "pnpm typecheck && pnpm test"
+    "check": "pnpm typecheck && pnpm test",
+    "db:reset": "pnpm --filter @elm/play onto reset",
+    "onto": "pnpm --filter @elm/play onto"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
