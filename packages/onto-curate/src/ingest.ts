@@ -211,7 +211,8 @@ export async function ingestJudge(
 
     if (jt.split?.mark === "better" && jt.split.attr && jt.split.value) {
       const parent = jt.split.kind ? w.kind(jt.split.kind) : (theirPath[theirPath.length - 2] ?? ROOT);
-      w.assert(kindToAttr(theirKind, parent, jt.split.attr.toLowerCase(), jt.split.value.toLowerCase()), "for", {
+      // a judge sometimes marks a split the player already made (drill, with power: cordless): nothing to propose
+      if (parent !== theirKind) w.assert(kindToAttr(theirKind, parent, jt.split.attr.toLowerCase(), jt.split.value.toLowerCase()), "for", {
         why: jt.split.why,
       });
     }

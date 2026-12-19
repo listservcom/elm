@@ -108,6 +108,26 @@ describe("ingest", () => {
   });
 });
 
+describe("judge splits", () => {
+  it("proposes a split only when the player's kind is not already the parent", async () => {
+    const player = {
+      things: [
+        { ref: "t1", text: "the cordless drill", kind: "drill", path: ["thing", "object", "tool", "drill"], attrs: { power: "cordless" } },
+        { ref: "t2", text: "firm tofu", kind: "firm tofu", path: ["thing", "object", "food", "tofu", "firm tofu"] },
+      ],
+    };
+    await ingestPlayer(db, turn("a", "r1"), player);
+    await ingestJudge(db, { ...turn("plain", "r1"), run: "r1-a-1", actor: "judge:plain", judges: "player:a" }, player, {
+      things: [
+        { ref: "t1", found: "signal", split: { mark: "better", kind: "drill", attr: "power", value: "cordless" } },
+        { ref: "t2", found: "signal", split: { mark: "better", kind: "tofu", attr: "texture", value: "firm" } },
+      ],
+    });
+    const splits = (await proposals(db, { change: ["kind_to_attr"] })).map((p) => p.id);
+    expect(splits).toEqual(["kind_to_attr:firm tofu=>tofu.texture=firm"]);
+  });
+});
+
 describe("support", () => {
   it("gives a lower bound that grows with evidence", () => {
     expect(wilson(9, 9)).toBeCloseTo(0.7, 1);
