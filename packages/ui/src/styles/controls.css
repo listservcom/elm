@@ -1,0 +1,52 @@
+/* icon buttons: flat at rest, a soft tile on hover and press, the accent when on.
+   Three sizes for cards, toolbars and round actions; "hdr" is a button in a header or sub-bar. */
+.elm-ico { border: 0; padding: 0; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--glyph); flex: none; transition: background .12s, color .12s; }
+.elm-ico:hover { background: var(--tile-hover); color: var(--ink); }
+.elm-ico:active { background: var(--tile-press); color: var(--ink); }
+.elm-ico[aria-pressed="true"] { color: var(--accent); }
+.elm-ico:disabled { opacity: .4; background: transparent; color: var(--glyph); }
+.elm-ico:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.elm-ico svg { display: block; }
+.elm-ico[data-size="s"] { width: var(--icon-s); height: var(--icon-s); }
+.elm-ico[data-size="m"] { width: var(--icon-m); height: var(--icon-m); }
+.elm-ico[data-size="l"] { width: var(--icon-l); height: var(--icon-l); }
+.elm-ico[data-size="hdr"] { width: var(--hdr-ctl); height: var(--hdr-ctl); }
+
+/* tabs: a row of words; the selected one has a thin line on the row's lower edge */
+.elm-tabs { display: flex; align-items: stretch; gap: 16px; height: 100%; flex: none; }
+.elm-tab { position: relative; border: 0; background: none; padding: 0 2px; color: var(--soft); font-size: 13.5px;
+  display: flex; align-items: center; white-space: nowrap; }
+.elm-tab:hover { color: var(--ink); }
+.elm-tab[aria-selected="true"] { color: var(--ink); }
+.elm-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--accent); border-radius: 2px 2px 0 0; }
+.elm-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* chips: a choice among a few options. There are no dropdowns in elm */
+.elm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.elm-chip { border: 1px solid var(--line); background: var(--card); color: var(--soft); border-radius: 99px;
+  padding: 2px 10px; font-size: 12px; line-height: 1.6; }
+.elm-chip:hover { color: var(--ink); background: var(--hover); }
+.elm-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+
+/* a popup: only for a list of items, never for a choice among a few */
+.elm-popup { position: fixed; z-index: 40; min-width: 200px; padding: 6px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow-strong); }
+.elm-popup-item { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; color: var(--ink);
+  font-size: 13px; padding: 7px 10px; border-radius: 6px; text-align: left; white-space: nowrap; }
+.elm-popup-item:hover { background: var(--hover); }
+.elm-popup-item[aria-checked="true"] { background: var(--accent-soft); }
+.elm-swatch { width: 26px; height: 16px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
+
+/* the tooltip: one bubble for the whole page, placed under what it names */
+.elm-tooltip { position: fixed; z-index: 60; pointer-events: none; padding: 3px 8px; border-radius: 6px;
+  background: var(--tipbg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--line); color: var(--ink); font-size: 12px; white-space: nowrap;
+  box-shadow: 0 4px 12px var(--shadow); }
+
+/* a list row in a rail: inset by --in, the selected one marked on its outer edge */
+.elm-row { display: block; width: 100%; border: 0; background: none; text-align: left; color: var(--ink);
+  padding: 10px var(--indent-r) 10px var(--in, 18px); border-bottom: 1px solid var(--line); }
+.elm-row:hover { background: var(--hover); }
+.elm-row[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }

@@ -1,0 +1,248 @@
+/* colours, fonts, indents and fixed sizes: one place for elm's look. Ported from elm-play's studio (docs/porting.md).
+   A component reads these; it never types a colour or a size of its own. */
+  /* the palettes: each sets every colour the studio reads, in light and in dark. Charcoal is the default.
+     The page picks one with data-palette on the root and light or dark with data-theme (see theme.ts). */
+  :root {
+    --paper: #F7F7F5;
+    --card: #FCFCFB;
+    --ink: #232427;
+    --soft: #707276;
+    --line: #E4E4E1;
+    --accent: #232427;
+    --accent-soft: #EAEAE7;
+    --red-soft: #F7E4E7;
+    --orange: #C49A26;
+    --side: #F2F2F0;
+    --hover: #EDEDEA;
+    --warn: #8F6A12;
+    --warn-soft: #F5ECCB;
+    --edge: #B9B9B4;
+    --on-ink: #F7F7F5;
+    --tile: #E9E9E6;
+    --tile-hover: #DEDED9;
+    --tile-press: #D0D0CB;
+    --glyph: #4A4B4F;
+    --tipbg: rgba(252, 252, 251, .6);
+    --shadow: rgba(35, 36, 39, .12);
+    --shadow-strong: rgba(35, 36, 39, .18);
+    --scrim: rgba(20, 20, 22, .42);
+    color-scheme: light;
+  }
+
+  :root[data-palette="charcoal"] {
+    --paper: #F7F7F5;
+    --card: #FCFCFB;
+    --ink: #232427;
+    --soft: #707276;
+    --line: #E4E4E1;
+    --accent: #232427;
+    --accent-soft: #EAEAE7;
+    --red-soft: #F7E4E7;
+    --orange: #C49A26;
+    --side: #F2F2F0;
+    --hover: #EDEDEA;
+    --warn: #8F6A12;
+    --warn-soft: #F5ECCB;
+    --edge: #B9B9B4;
+    --on-ink: #F7F7F5;
+    --tile: #E9E9E6;
+    --tile-hover: #DEDED9;
+    --tile-press: #D0D0CB;
+    --glyph: #4A4B4F;
+    --tipbg: rgba(252, 252, 251, .6);
+    --shadow: rgba(35, 36, 39, .12);
+    --shadow-strong: rgba(35, 36, 39, .18);
+    --scrim: rgba(20, 20, 22, .42);
+    color-scheme: light;
+  }
+
+  :root[data-palette="cobalt"] {
+    --paper: #F6F6F3;
+    --card: #FBFBF9;
+    --ink: #26282C;
+    --soft: #6B6E75;
+    --line: #E2E2DE;
+    --accent: #1E4FA3;
+    --accent-soft: #E9ECF2;
+    --red-soft: #FBE9EB;
+    --orange: #C49A26;
+    --side: #F1F1EE;
+    --hover: #EBEBE7;
+    --warn: #8F6A12;
+    --warn-soft: #F5ECCB;
+    --edge: #BDBDB8;
+    --on-ink: #FBFBF9;
+    --tile: #E8E8E4;
+    --tile-hover: #DBDBD6;
+    --tile-press: #CDCDC7;
+    --glyph: #4B4D53;
+    --tipbg: rgba(251, 251, 249, .6);
+    --shadow: rgba(38, 40, 44, .12);
+    --shadow-strong: rgba(38, 40, 44, .18);
+    --scrim: rgba(20, 20, 22, .42);
+    color-scheme: light;
+  }
+
+  :root[data-palette="indigo"] {
+    --paper: #F5F5F1;
+    --card: #FAFAF7;
+    --ink: #2A2A2D;
+    --soft: #6F6F72;
+    --line: #E1E0DA;
+    --accent: #2F3E73;
+    --accent-soft: #E5E8F2;
+    --red-soft: #FBE9EB;
+    --orange: #C49A26;
+    --side: #EFEFEA;
+    --hover: #EAEAE4;
+    --warn: #8A6A14;
+    --warn-soft: #F3E8C4;
+    --edge: #BDBCB5;
+    --on-ink: #FAFAF7;
+    --tile: #E8E7E1;
+    --tile-hover: #DCDBD4;
+    --tile-press: #CECDC5;
+    --glyph: #4A4A4E;
+    --tipbg: rgba(250, 250, 247, .6);
+    --shadow: rgba(42, 42, 45, .12);
+    --shadow-strong: rgba(42, 42, 45, .18);
+    --scrim: rgba(20, 20, 22, .42);
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #161719;
+    --card: #1B1C1F;
+    --ink: #ECECE9;
+    --soft: #9B9DA1;
+    --line: #2A2B2F;
+    --accent: #ECECE9;
+    --accent-soft: #24252A;
+    --red-soft: #3A2226;
+    --orange: #D9B24A;
+    --side: #131416;
+    --hover: #1F2024;
+    --warn: #D9B24A;
+    --warn-soft: #3A3220;
+    --edge: #4A4C52;
+    --on-ink: #161719;
+    --tile: #2A2B30;
+    --tile-hover: #34353B;
+    --tile-press: #3E3F46;
+    --glyph: #D5D6D8;
+    --tipbg: rgba(27, 28, 31, .6);
+    --shadow: rgba(0, 0, 0, .35);
+    --shadow-strong: rgba(0, 0, 0, .45);
+    --scrim: rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+
+  :root[data-palette="charcoal"][data-theme="dark"] {
+    --paper: #161719;
+    --card: #1B1C1F;
+    --ink: #ECECE9;
+    --soft: #9B9DA1;
+    --line: #2A2B2F;
+    --accent: #ECECE9;
+    --accent-soft: #24252A;
+    --red-soft: #3A2226;
+    --orange: #D9B24A;
+    --side: #131416;
+    --hover: #1F2024;
+    --warn: #D9B24A;
+    --warn-soft: #3A3220;
+    --edge: #4A4C52;
+    --on-ink: #161719;
+    --tile: #2A2B30;
+    --tile-hover: #34353B;
+    --tile-press: #3E3F46;
+    --glyph: #D5D6D8;
+    --tipbg: rgba(27, 28, 31, .6);
+    --shadow: rgba(0, 0, 0, .35);
+    --shadow-strong: rgba(0, 0, 0, .45);
+    --scrim: rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+
+  :root[data-palette="cobalt"][data-theme="dark"] {
+    --paper: #17181B;
+    --card: #1C1D21;
+    --ink: #E7E7E4;
+    --soft: #9A9CA2;
+    --line: #2A2C31;
+    --accent: #6F96DA;
+    --accent-soft: #22283A;
+    --red-soft: #3A2224;
+    --orange: #D9B24A;
+    --side: #141518;
+    --hover: #212228;
+    --warn: #D9B24A;
+    --warn-soft: #332C18;
+    --edge: #4A4D54;
+    --on-ink: #111214;
+    --tile: #2A2C33;
+    --tile-hover: #34363E;
+    --tile-press: #3E4149;
+    --glyph: #D5D7DC;
+    --tipbg: rgba(28, 29, 33, .6);
+    --shadow: rgba(0, 0, 0, .35);
+    --shadow-strong: rgba(0, 0, 0, .45);
+    --scrim: rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+
+  :root[data-palette="indigo"][data-theme="dark"] {
+    --paper: #18181A;
+    --card: #1E1E21;
+    --ink: #E8E7E3;
+    --soft: #9C9B98;
+    --line: #2C2C2F;
+    --accent: #8A9BD6;
+    --accent-soft: #252A3D;
+    --red-soft: #3A2224;
+    --orange: #D9B24A;
+    --side: #151517;
+    --hover: #222226;
+    --warn: #D9B24A;
+    --warn-soft: #3A3020;
+    --edge: #4B4B4F;
+    --on-ink: #141416;
+    --tile: #2D2D31;
+    --tile-hover: #37373C;
+    --tile-press: #424248;
+    --glyph: #D6D5D1;
+    --tipbg: rgba(30, 30, 33, .6);
+    --shadow: rgba(0, 0, 0, .35);
+    --shadow-strong: rgba(0, 0, 0, .45);
+    --scrim: rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+
+
+  /* the primaries: natural pigments, the same in light and dark. Marks use them: agree or met, half, disagree or missed, running */
+  :root {
+    --green: #006e1f;
+    --yellow: #D2B447;
+    --red: #B8142F;
+    --blue: #0047AB;
+  }
+
+  /* layout: the indents and fixed heights every view uses */
+  :root {
+    --indent-l: 14px;   /* left indent of a bar or header */
+    --indent-r: 8px;   /* right indent of a bar or header */
+    --mono: var(--font-mono);
+    --bar-h: 42px;      /* top bars */
+    --hdr-h: 36px;      /* top headers: the rails' and the workspace's, which line up */
+    --hdr-ctl: calc(var(--hdr-h) - 8px);  /* a button in a top header: 4px clear above and below */
+    --hdr-glyph: 16px;  /* the glyph in a top header's button */
+    --hdr-title: 170px; /* the title slot in a top header: a longer name is cut short, so what follows keeps its place */
+    --sub-ctl: var(--hdr-ctl);  /* a button in a sub-bar: the same as a header button */
+    --rail-w: 290px;    /* a rail's width, open */
+    --rail-closed: 52px; /* a rail's width, closed: room for its toggle only */
+    --icon-s: 22px; --icon-m: 28px; --icon-l: 40px;  /* icon button sizes: cards, toolbars, round action */
+    --glyph-size: 18px; /* the glyph inside an icon */
+    --stroke: 2;        /* the line weight of every icon */
+    --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# what runs make: rounds, local databases. Delete to start fresh.
+work/
+apps/*/work/
